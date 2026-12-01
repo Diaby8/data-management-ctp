@@ -1,0 +1,28 @@
+raw.customers: lines of the 2 accounts        2
+raw.customers: ... with any identity left     0
+raw.orders kept                               9
+raw.payments kept                             9
+raw.payments: card digits left                0
+raw.support_tickets linked to her             0
+raw.marketing_campaign_export                 0
+analytics.customers                           0
+analytics.orders linked to her                0
+v_customers_masked                            0
+v_ds_churn_features: her salted hash          0
+
+governance.erasure_log
+  raw.customers                  ANONYMISE    1  requested account: identity, contact and profile emptied (GDPR art. 17.1)
+  raw.customers                  ANONYMISE    1  duplicate account: identity, contact and profile emptied (GDPR art. 17.1)
+  raw.orders                     KEEP         9  orders (number, date, amount) (GDPR art. 17.3.b + Code de commerce L123-22: 10 years)
+  raw.order_items                KEEP        15  order lines (product, quantity, price) (GDPR art. 17.3.b + Code de commerce L123-22: 10 years)
+  raw.payments                   ANONYMISE    5  card digits removed (GDPR art. 17.1 - not needed for accounting)
+  raw.payments                   KEEP         9  payments (date, method, amount, status) (GDPR art. 17.3.b + Code de commerce L123-22: 10 years)
+  raw.support_tickets            ANONYMISE    2  message, agent notes and customer link removed (GDPR art. 17.1)
+  raw.marketing_campaign_export  DELETE       1  line of the marketing list (GDPR art. 17.1.b/c and 21.2 - consent withdrawn, objection)
+  analytics.customers            DELETE       2  both accounts (also removed from the 3 views) (GDPR art. 17.1)
+  analytics.orders               ANONYMISE    9  customer link removed, amounts kept for the statistics (GDPR art. 17.1)
+log lines with personal data: 0
+
+Presidio on tickets 30421 and 30422 (untuned entities, the widest net)
+  ticket 30421: 0 finding(s) []
+  ticket 30422: 0 finding(s) []

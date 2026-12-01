@@ -1,0 +1,17 @@
+table,column,personal_data_Y_N,category_identifier_contact_demographic_financial_freetext_none,classification_public_internal_confidential_restricted,why,who_may_see_it_in_clear,masking_rule_for_others
+customers,customer_id,Y,identifier,confidential,"Pseudonym: identifies one person as soon as it is joined to customers","analyst, support (own country), admin",data science gets a salted hash; marketing does not get it
+customers,first_name,Y,identifier,confidential,Direct identifier when combined with last name or email,"support (own country), marketing (consented customers), admin",first initial (C.)
+customers,last_name,Y,identifier,confidential,Direct identifier,"support (own country), admin",hide
+customers,email,Y,contact,confidential,Unique per person: direct identifier and the key used to match ShopFast with other lists,"marketing (consented customers), admin",c***@orange.fr
+customers,phone,Y,contact,confidential,Direct contact channel and unique per person,"support (own country), admin",hide
+customers,birth_date,Y,demographic,restricted,"QUASI-IDENTIFIER, and support uses it to check the identity of the customer",admin only,decade (1990s)
+customers,address,Y,contact,restricted,"Home address, dangerous if it leaks","admin, delivery",hide
+customers,city,Y,demographic,confidential,"QUASI-IDENTIFIER: with birth date or postal code it points to a person","admin, delivery",hide (country only)
+customers,postal_code,Y,demographic,confidential,"QUASI-IDENTIFIER: with birth year and tier almost every customer is alone (Ex 3)","admin, delivery","2-digit department, or country for exports"
+customers,country,Y,demographic,internal,"Weak QUASI-IDENTIFIER: large groups, so low risk alone, but still about a person","analyst, marketing, data science, support",none inside ShopFast (country code)
+customers,marketing_consent,Y,none,confidential,"Choice of a person, we must be able to prove it (art. 7)","admin, DPO",only used as a filter in v_marketing_audience
+customers,loyalty_tier,Y,demographic,internal,"Weak QUASI-IDENTIFIER: 4 big groups, but it describes the purchases of a person","analyst, marketing, data science",none inside ShopFast; remove it from external exports
+payments,card_last4,Y,financial,restricted,"Part of a card number: with the name it helps fraud, and it links the payments of the same person","finance, admin",hide
+payments,amount,Y,financial,confidential,Linked to a person through order_id then customer_id; business sensitive too,"finance, admin",hide; analyst only sees the order total (analytics.orders)
+support_tickets,message,Y,freetext,restricted,"Presidio: 53 IBANs, 26 cards, 73 emails, 110 phones, names and addresses in the text","support agent of the ticket, admin",redacted text only (support_tickets_redacted.csv)
+support_tickets,agent_notes,Y,freetext,restricted,"62 notes contain the full birth date","support agent of the ticket, admin",redacted text only (support_tickets_redacted.csv)

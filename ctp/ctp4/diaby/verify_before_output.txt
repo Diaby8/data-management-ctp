@@ -1,0 +1,15 @@
+raw.customers: lines of the 2 accounts        2
+raw.customers: ... with any identity left     2
+raw.orders kept                               9
+raw.payments kept                             9
+raw.payments: card digits left                5
+raw.support_tickets linked to her             2
+raw.marketing_campaign_export                 1
+analytics.customers                           2
+analytics.orders linked to her                9
+v_customers_masked                            2
+v_ds_churn_features: her salted hash          2
+
+Presidio on tickets 30421 and 30422 (untuned entities, the widest net)
+  ticket 30421: 4 finding(s) ['EMAIL_ADDRESS', 'PERSON', 'DATE_TIME', 'PHONE_NUMBER']
+  ticket 30422: 4 finding(s) ['PERSON', 'DATE_TIME', 'PERSON', 'DATE_TIME']
