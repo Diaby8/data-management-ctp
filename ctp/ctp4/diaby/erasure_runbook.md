@@ -3,7 +3,7 @@
 **Deadline:** one month from receipt (GDPR art. 12.3): email of 1 Dec 2026 -> 1 Jan 2027.
 Problem: ticket 30421 (2 Oct 2026) already asked to delete everything, so the real deadline was 2 Nov 2026. We are 29 days late. We found no trace that this ticket was sent to the DPO.
 
-**Owner of the decision:** Sara Martin (Head of Sales, owner of customers in CTP 3)   **DPO informed on:** 1 Dec 2026   **Executed by (custodian):** diaby   **Steward:** Karim Benali
+**Owner of the decision:** Sara Martin (Head of Sales, owner of customers in CTP 3)   **DPO informed on:** 1 Dec 2026 (email sent to privacy@shopfast.example)   **Executed by (custodian):** diaby   **Steward:** Karim Benali
 
 ## 1. Identify the person (all accounts!)
 | System / table | How we searched | IDs found |
@@ -28,9 +28,9 @@ Not the same person: tickets 30008 and 30268 (same first name), customers 10388 
 | analytics.customers and its 3 views | identity, birth year | DELETE | | 2 |
 | analytics.orders | customer_id | ANONYMISE (not needed for accounting) | | 9 |
 | dbt DuckDB file | dim_customers 2, fct_orders 9 | DELETE, **to do** | | 11 |
-| CSV files of the kit (2 folders + zip) | everything | DELETE, **to do** | | all |
+| CSV files of the kit (2 folders + zip) | everything | DELETE, **to do** (the kit is still needed for the next labs) | | all |
 | customers_clean.csv from CTP 2 (laptop, zip) | both accounts | DELETE, **to do** | | 2 per copy |
-| customers_clean.csv on GitHub (public repo!) | both accounts + all other customers | DELETE with the history, **to do first** | | 2 |
+| customers_clean.csv on GitHub (public repo!) | both accounts + all other customers | DELETE with the history, **to do** (file asked for CTP 2, kept until it is graded; fake data) | | 2 |
 | pii_findings and precision_sample (CTP 4) | text of the findings | DELETE, **to do** (not in Git) | | |
 | Backups and logs | no backup in the kit | VACUUM FULL done, run the script again after a restore | | |
 
@@ -55,8 +55,8 @@ Before COMMIT the script looks for her email, phone, address and name in all the
 | Presidio findings on her 2 tickets | 8 | 0 |
 
 Still to do before 1 Jan 2027:
-- remove customers_clean.csv from GitHub, the DPO checks if it is a breach to notify (art. 33, 72 h)
-- clean the CSV files and rebuild the DuckDB file
+- remove customers_clean.csv from GitHub as soon as CTP 2 is graded, the DPO checks if it is a breach to notify (art. 33, 72 h)
+- clean the CSV files and rebuild the DuckDB file (after the last lab)
 - ask marketing to remove her from the email tool
 - order 700159 is still "shipped" since 15 Oct: check that she received it
 - order 702773 (4 Mar 2025) is older than account 11233 (20 Jun 2025): data error, tell the steward

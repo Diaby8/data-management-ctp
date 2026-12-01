@@ -22,4 +22,4 @@ Before the erasure: C., c***@orange.fr, FR, gold, 1990s, and all the orders (9 o
 ## Debrief
 
 - DATA-482: the view for data science stops it. No email, a salted hash, 12 months of orders only, no access to raw.
-- This week: remove the customer CSV from the public repo, and send the "delete my data" tickets to the DPO.
+- This week: remove the customer CSV from the public repo (for us: after the CTP 2 grade), and send the "delete my data" tickets to the DPO.
