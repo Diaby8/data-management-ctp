@@ -1,0 +1,16 @@
+table,column,business_meaning,data_type,unit_or_format,allowed_values_or_range,nullable_Y_N,example_value,personal_data_Y_N,classification,owner,source_system
+stg_orders,order_id,Order number,INTEGER,6 digits,"unique, 700001 to 705200",N,700002,Y,confidential,Sara Martin (Head of Sales),orders.csv (raw.orders)
+stg_orders,customer_id,Account that placed the order,INTEGER,5 digits,must exist in stg_customers (14 orders don't),N,10001,Y,confidential,Sara Martin (Head of Sales),orders.csv (raw.orders)
+stg_orders,order_date,Day of the order,DATE,YYYY-MM-DD,2025-01-01 to today (5 dates are in the future),Y,2026-10-08,N,internal,Sara Martin (Head of Sales),orders.csv (raw.orders)
+stg_orders,status,Current step of the order,VARCHAR,lower case,"pending, shipped, delivered, cancelled, returned",N,delivered,N,internal,Sara Martin (Head of Sales),orders.csv (raw.orders)
+stg_orders,channel,Where the order was placed,VARCHAR,lower case,"web, mobile_app, marketplace",N,mobile_app,N,internal,Sara Martin (Head of Sales),orders.csv (raw.orders)
+stg_orders,shipping_country,Country of delivery,VARCHAR,"ISO code, 2 letters","FR, DE, ES, BE",N,BE,N,internal,Sara Martin (Head of Sales),orders.csv (raw.orders)
+stg_orders,total_amount_eur,"Total of the order with VAT and shipping, before refunds","DECIMAL(10,2)","EUROS, 2 decimals","0 to 2000 (6 values are zero or negative, errors)",N,217.38,N,confidential,Sara Martin (Head of Sales),orders.csv (raw.orders)
+stg_payments,payment_id,Payment number,INTEGER,6 digits,"unique, 900001 to 904902",N,900005,Y,confidential,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"
+stg_payments,order_id,Order that was paid or refunded,INTEGER,6 digits,must exist in stg_orders,N,700006,Y,confidential,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"
+stg_payments,payment_date,Day of the payment or refund,DATE,YYYY-MM-DD,2025-01-01 to today,N,2025-06-25,N,internal,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"
+stg_payments,method,How the customer paid,VARCHAR,lower case,"card, paypal, apple_pay, bank_transfer",N,card,N,internal,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"
+stg_payments,amount,"Amount paid or refunded (always positive, see payment_status)","DECIMAL(12,2)","EUROS, 2 decimals, NOT cents","more than 0, max 2000 (seen: 13.70 to 1400.79)",N,184.31,N,confidential,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"
+stg_payments,currency,Currency of the amount,VARCHAR,"ISO code, 3 letters",EUR,N,EUR,N,internal,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"
+stg_payments,card_last4,Last 4 digits of the card,VARCHAR,"4 digits, text",0000 to 9999 (also filled for some paypal and bank_transfer),Y,1234 (fake),Y,restricted,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"
+stg_payments,payment_status,Money received or given back,VARCHAR,lower case,"captured, refunded",N,captured,N,internal,Paul Girard (Head of Finance),"payments.csv (raw.payments), payment provider"

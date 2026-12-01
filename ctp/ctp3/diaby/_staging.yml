@@ -1,0 +1,245 @@
+version: 2
+
+# CTP 3 - Exercise 1
+# customers: the whole row is about one person, so every column is pii.
+# orders / payments: only the ids that lead back to a person and card_last4 are pii.
+
+models:
+  - name: stg_customers
+    description: "One row per customer account, cleaned from raw.customers (exact duplicate rows removed, ISO country codes, ISO dates)."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: customer
+      tier: gold
+      classification: restricted
+    columns:
+      - name: customer_id
+        description: "Technical identifier of the customer account. One person may have several accounts (see duplicates). {{ doc('customer') }}"
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests: [unique, not_null]
+      - name: first_name
+        description: "First name, trimmed, first letter in upper case (compound names come out as Hans-josef)."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: last_name
+        description: "Family name, trimmed, first letter in upper case."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: email
+        description: "Login email, trimmed and lower-cased. Empty for 48 accounts."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: phone
+        description: "Phone number, format not cleaned. Empty for 30 accounts."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: birth_date
+        description: "Date of birth (YYYY-MM-DD). Some values are impossible (1899-01-01 or in the future)."
+        tags: ['pii']
+        meta: {classification: restricted}
+      - name: city
+        description: "City of the customer, not cleaned."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: country_code
+        description: "Country of the customer, ISO code. Empty for 36 accounts."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['FR', 'DE', 'ES', 'BE']}
+      - name: signup_date
+        description: "Date the account was created (YYYY-MM-DD)."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: has_marketing_consent
+        description: "True if the customer accepts marketing messages. Campaigns must filter on it."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests: [not_null]
+      - name: loyalty_tier
+        description: "Loyalty level: bronze, silver, gold or platinum."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['bronze', 'silver', 'gold', 'platinum']}
+
+  - name: stg_orders
+    description: "One row per order (web, mobile app or marketplace), whatever its status. Duplicate order_id removed."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: sales
+      tier: silver
+      classification: confidential
+    columns:
+      - name: order_id
+        description: "Unique number of the order. {{ doc('order') }}"
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: "Account that placed the order. 14 orders have an account that does not exist in stg_customers."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_customers'), field: customer_id}
+              config: {severity: warn}
+      - name: order_date
+        description: "Day of the order (YYYY-MM-DD). Empty for 11 orders, in the future for 5."
+        meta: {classification: internal}
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+      - name: status
+        description: "pending, shipped, delivered, cancelled or returned. Spelling cleaned (canceled, SHIPPED)."
+        meta: {classification: internal}
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['pending', 'shipped', 'delivered', 'cancelled', 'returned']}
+      - name: channel
+        description: "Where the order was placed: web, mobile_app or marketplace."
+        meta: {classification: internal}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['web', 'mobile_app', 'marketplace']}
+      - name: shipping_country
+        description: "Country of delivery, ISO code. Often different from the customer's country."
+        meta: {classification: internal}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['FR', 'DE', 'ES', 'BE']}
+      - name: total_amount_eur
+        description: "Total of the order in EUROS, VAT and shipping included, before refunds. 6 orders are zero or negative (errors)."
+        meta: {classification: confidential}
+        data_tests: [not_null]
+
+  - name: stg_order_items
+    description: "One row per product line of an order."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: sales
+      tier: silver
+      classification: confidential
+    columns:
+      - name: order_item_id
+        description: "Unique number of the order line."
+        meta: {classification: internal}
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: "Order the line belongs to."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+      - name: product_id
+        description: "Product bought. 4 lines have a product that does not exist in stg_products."
+        meta: {classification: internal}
+        data_tests:
+          - relationships:
+              arguments: {to: ref('stg_products'), field: product_id}
+              config: {severity: warn}
+      - name: quantity
+        description: "Number of units, 1 to 3. 8 lines are zero or negative (errors)."
+        meta: {classification: internal}
+      - name: unit_price_eur
+        description: "Price of one unit, in EUROS."
+        meta: {classification: confidential}
+
+  - name: stg_payments
+    description: "One row per payment event from the payment provider (captured or refunded). Amounts are in EUROS with 2 decimals, NOT in cents."
+    meta:
+      owner: "Paul Girard (Head of Finance)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: finance
+      tier: silver
+      classification: restricted
+    columns:
+      - name: payment_id
+        description: "Unique number of the payment."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: "Order that was paid or refunded."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_orders'), field: order_id}
+      - name: payment_date
+        description: "Day of the payment or refund (YYYY-MM-DD)."
+        meta: {classification: internal}
+        data_tests: [not_null]
+      - name: method
+        description: "How the customer paid: card, paypal, apple_pay or bank_transfer."
+        meta: {classification: internal}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['card', 'paypal', 'apple_pay', 'bank_transfer']}
+      - name: amount
+        description: "Amount in EUROS with 2 decimals, NOT in cents. Always positive, even for refunds (see payment_status)."
+        meta: {classification: confidential, unit: "EUR, 2 decimals"}
+        data_tests: [not_null]
+      - name: currency
+        description: "Currency of the amount, always EUR."
+        meta: {classification: internal}
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['EUR']}
+      - name: card_last4
+        description: "Last 4 digits of the card. Empty for 1953 payments, but filled for some paypal and bank_transfer (strange)."
+        tags: ['pii']
+        meta: {classification: restricted}
+      - name: payment_status
+        description: "captured (money received) or refunded (money given back)."
+        meta: {classification: internal}
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: ['captured', 'refunded']}
+
+  - name: stg_products
+    description: "Product catalogue with list prices, one row per product."
+    meta:
+      owner: "Product Lead"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: product
+      tier: silver
+      classification: internal
+    columns:
+      - name: product_id
+        description: "Technical identifier of the product."
+        meta: {classification: internal}
+        data_tests: [unique, not_null]
+      - name: sku
+        description: "Product reference. Not unique, SF-FAS-0522 is used twice."
+        meta: {classification: internal}
+      - name: product_name
+        description: "Commercial name of the product."
+        meta: {classification: public}
+      - name: category
+        description: "Product family: Beauty, Books, Electronics, Fashion, Home or Sports."
+        meta: {classification: public}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['Beauty', 'Books', 'Electronics', 'Fashion', 'Home', 'Sports']}
+      - name: list_price_eur
+        description: "Catalogue price in EUROS. One is empty and one is negative (errors)."
+        meta: {classification: public}
+      - name: supplier
+        description: "Company that supplies the product."
+        meta: {classification: internal}
+      - name: is_active
+        description: "True if the product is currently on sale."
+        meta: {classification: public}

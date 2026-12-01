@@ -1,0 +1,116 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "One row per order with gross, refunded and net revenue. Source of the Sales dashboard and the Finance report."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: sales
+      tier: gold
+      classification: confidential
+    columns:
+      - name: order_id
+        description: '{{ doc("order") }}'
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: '{{ doc("customer") }}'
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests: [not_null]
+      - name: order_date
+        description: "Day of the order (YYYY-MM-DD). Empty for 11 orders, in the future for 5."
+        meta: {classification: internal}
+      - name: status
+        description: "pending, shipped, delivered, cancelled or returned."
+        meta: {classification: internal}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['pending', 'shipped', 'delivered', 'cancelled', 'returned']}
+      - name: channel
+        description: "Where the order was placed: web, mobile_app or marketplace."
+        meta: {classification: internal}
+      - name: shipping_country
+        description: "Country of delivery, ISO code."
+        meta: {classification: internal}
+      - name: gross_revenue_eur
+        description: '{{ doc("gross_revenue") }}'
+        meta: {classification: confidential}
+        data_tests: [not_null]
+      - name: refunded_eur
+        description: "Amount given back to the customer in EUROS, VAT included, 0 if no refund. Comes from stg_payments.amount."
+        meta: {classification: confidential}
+        data_tests: [not_null]
+      - name: net_revenue_eur
+        description: '{{ doc("net_revenue") }}'
+        meta: {classification: confidential}
+        data_tests: [not_null]
+
+  - name: dim_customers
+    description: "One row per customer account with its orders, last order date and net revenue. Used by the churn model."
+    meta:
+      owner: "Sara Martin (Head of Sales)"
+      steward: "Karim Benali (Analytics Engineer)"
+      domain: customer
+      tier: silver   # not gold, last_order_date includes cancelled and future orders
+      classification: confidential
+    columns:
+      - name: customer_id
+        description: '{{ doc("customer") }}'
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests: [unique, not_null]
+      - name: first_name
+        description: "First name, trimmed, first letter in upper case."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: last_name
+        description: "Family name, trimmed, first letter in upper case."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: email
+        description: "Login email, trimmed and lower-cased. Empty for 48 accounts."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: country_code
+        description: "Country of the customer, ISO code. Empty for 36 accounts."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['FR', 'DE', 'ES', 'BE']}
+      - name: loyalty_tier
+        description: "Loyalty level: bronze, silver, gold or platinum."
+        tags: ['pii']
+        meta: {classification: confidential}
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['bronze', 'silver', 'gold', 'platinum']}
+      - name: signup_date
+        description: "Date the account was created (YYYY-MM-DD)."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: has_marketing_consent
+        description: "True if the customer accepts marketing messages."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: lifetime_orders
+        description: "Number of orders of the account, cancelled ones included."
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: last_order_date
+        description: |
+          Date of the last order (YYYY-MM-DD), cancelled and future orders included.
+          Not enough to know who is active, use fct_orders with these rules:
+
+          {{ doc("active_customer") }}
+
+          {{ doc("churned_customer") }}
+        tags: ['pii']
+        meta: {classification: confidential}
+      - name: lifetime_net_revenue_eur
+        description: 'Sum of the net revenue of the account in EUROS. {{ doc("net_revenue") }}'
+        tags: ['pii']
+        meta: {classification: confidential}

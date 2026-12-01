@@ -1,0 +1,92 @@
+model,column,description,pii,classification,model_owner,domain,tier
+stg_order_items,order_item_id,Unique number of the order line.,False,internal,Sara Martin (Head of Sales),sales,silver
+stg_order_items,order_id,Order the line belongs to.,True,confidential,Sara Martin (Head of Sales),sales,silver
+stg_order_items,product_id,Product bought. 4 lines have a product that does not exist in stg_products.,False,internal,Sara Martin (Head of Sales),sales,silver
+stg_order_items,quantity,"Number of units, 1 to 3. 8 lines are zero or negative (errors).",False,internal,Sara Martin (Head of Sales),sales,silver
+stg_order_items,unit_price_eur,"Price of one unit, in EUROS.",False,confidential,Sara Martin (Head of Sales),sales,silver
+stg_orders,order_id,"Unique number of the order. **Order** - a purchase made by one customer, identified by one order_id, whatever its status.
+Rule: count(distinct order_id) in stg_orders.
+Example: 5200 orders, 434 of them cancelled, so 4766 non-cancelled.
+Owner: Sara Martin (Head of Sales) · Steward: Karim Benali · Status: approved (2026-12-01)",True,confidential,Sara Martin (Head of Sales),sales,silver
+stg_orders,customer_id,Account that placed the order. 14 orders have an account that does not exist in stg_customers.,True,confidential,Sara Martin (Head of Sales),sales,silver
+stg_orders,order_date,"Day of the order (YYYY-MM-DD). Empty for 11 orders, in the future for 5.",False,internal,Sara Martin (Head of Sales),sales,silver
+stg_orders,status,"pending, shipped, delivered, cancelled or returned. Spelling cleaned (canceled, SHIPPED).",False,internal,Sara Martin (Head of Sales),sales,silver
+stg_orders,channel,"Where the order was placed: web, mobile_app or marketplace.",False,internal,Sara Martin (Head of Sales),sales,silver
+stg_orders,shipping_country,"Country of delivery, ISO code. Often different from the customer's country.",False,internal,Sara Martin (Head of Sales),sales,silver
+stg_orders,total_amount_eur,"Total of the order in EUROS, VAT and shipping included, before refunds. 6 orders are zero or negative (errors).",False,confidential,Sara Martin (Head of Sales),sales,silver
+stg_payments,payment_id,Unique number of the payment.,True,confidential,Paul Girard (Head of Finance),finance,silver
+stg_payments,order_id,Order that was paid or refunded.,True,confidential,Paul Girard (Head of Finance),finance,silver
+stg_payments,payment_date,Day of the payment or refund (YYYY-MM-DD).,False,internal,Paul Girard (Head of Finance),finance,silver
+stg_payments,method,"How the customer paid: card, paypal, apple_pay or bank_transfer.",False,internal,Paul Girard (Head of Finance),finance,silver
+stg_payments,amount,"Amount in EUROS with 2 decimals, NOT in cents. Always positive, even for refunds (see payment_status).",False,confidential,Paul Girard (Head of Finance),finance,silver
+stg_payments,currency,"Currency of the amount, always EUR.",False,internal,Paul Girard (Head of Finance),finance,silver
+stg_payments,card_last4,"Last 4 digits of the card. Empty for 1953 payments, but filled for some paypal and bank_transfer (strange).",True,restricted,Paul Girard (Head of Finance),finance,silver
+stg_payments,payment_status,captured (money received) or refunded (money given back).,False,internal,Paul Girard (Head of Finance),finance,silver
+stg_products,product_id,Technical identifier of the product.,False,internal,Product Lead,product,silver
+stg_products,sku,"Product reference. Not unique, SF-FAS-0522 is used twice.",False,internal,Product Lead,product,silver
+stg_products,product_name,Commercial name of the product.,False,public,Product Lead,product,silver
+stg_products,category,"Product family: Beauty, Books, Electronics, Fashion, Home or Sports.",False,public,Product Lead,product,silver
+stg_products,list_price_eur,Catalogue price in EUROS. One is empty and one is negative (errors).,False,public,Product Lead,product,silver
+stg_products,supplier,Company that supplies the product.,False,internal,Product Lead,product,silver
+stg_products,is_active,True if the product is currently on sale.,False,public,Product Lead,product,silver
+stg_customers,customer_id,"Technical identifier of the customer account. One person may have several accounts (see duplicates). **Customer** - one account in the shop (one customer_id), even if it never bought anything.
+Rule: count(distinct customer_id) in stg_customers.
+Example: 1233 customers. A person with 2 accounts counts as 2.
+Owner: Sara Martin (Head of Sales) · Steward: Karim Benali · Status: approved (2026-12-01)",True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,first_name,"First name, trimmed, first letter in upper case (compound names come out as Hans-josef).",True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,last_name,"Family name, trimmed, first letter in upper case.",True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,email,"Login email, trimmed and lower-cased. Empty for 48 accounts.",True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,phone,"Phone number, format not cleaned. Empty for 30 accounts.",True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,birth_date,Date of birth (YYYY-MM-DD). Some values are impossible (1899-01-01 or in the future).,True,restricted,Sara Martin (Head of Sales),customer,gold
+stg_customers,city,"City of the customer, not cleaned.",True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,country_code,"Country of the customer, ISO code. Empty for 36 accounts.",True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,signup_date,Date the account was created (YYYY-MM-DD).,True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,has_marketing_consent,True if the customer accepts marketing messages. Campaigns must filter on it.,True,confidential,Sara Martin (Head of Sales),customer,gold
+stg_customers,loyalty_tier,"Loyalty level: bronze, silver, gold or platinum.",True,confidential,Sara Martin (Head of Sales),customer,gold
+dim_customers,customer_id,"**Customer** - one account in the shop (one customer_id), even if it never bought anything.
+Rule: count(distinct customer_id) in stg_customers.
+Example: 1233 customers. A person with 2 accounts counts as 2.
+Owner: Sara Martin (Head of Sales) · Steward: Karim Benali · Status: approved (2026-12-01)",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,first_name,"First name, trimmed, first letter in upper case.",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,last_name,"Family name, trimmed, first letter in upper case.",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,email,"Login email, trimmed and lower-cased. Empty for 48 accounts.",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,country_code,"Country of the customer, ISO code. Empty for 36 accounts.",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,loyalty_tier,"Loyalty level: bronze, silver, gold or platinum.",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,signup_date,Date the account was created (YYYY-MM-DD).,True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,has_marketing_consent,True if the customer accepts marketing messages.,True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,lifetime_orders,"Number of orders of the account, cancelled ones included.",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,last_order_date,"Date of the last order (YYYY-MM-DD), cancelled and future orders included.
+Not enough to know who is active, use fct_orders with these rules:
+
+**Active customer** - account with at least one non-cancelled order in the last 12 months.
+Rule: status <> 'cancelled' and order_date > D - interval 12 month and order_date <= D (D = report date), on fct_orders.
+Example: on 2026-11-30, last order on 2026-03-26 = active, last order on 2025-09-23 = not active. Total: 1069.
+Owner: Sara Martin (Head of Sales) · Steward: Karim Benali · Status: approved (2026-12-01)
+
+**Churned customer** - account that already had a non-cancelled order, but none in the last 12 months.
+Rule: max(order_date) <= D - interval 12 month, on non-cancelled orders up to D.
+Example: on 2026-11-30, last order on 2025-09-23 = churned. Total: 143. The 21 accounts with no order at all or only cancelled ones are not churned.
+Owner: Sara Martin (Head of Sales) · Steward: Karim Benali · Status: approved (2026-12-01)",True,confidential,Sara Martin (Head of Sales),customer,silver
+dim_customers,lifetime_net_revenue_eur,"Sum of the net revenue of the account in EUROS. **Net revenue (EUR)** - gross revenue minus refunds, excluding VAT. Shipping fees stay in.
+Formula: (gross_revenue_eur - refunded_eur) / 1.20
+Example: 120 paid, no refund = 100. 120 paid and 24 refunded = 80.
+Owner: Paul Girard (Head of Finance) · Steward: Karim Benali · Status: approved (2026-12-01)",True,confidential,Sara Martin (Head of Sales),customer,silver
+fct_orders,order_id,"**Order** - a purchase made by one customer, identified by one order_id, whatever its status.
+Rule: count(distinct order_id) in stg_orders.
+Example: 5200 orders, 434 of them cancelled, so 4766 non-cancelled.
+Owner: Sara Martin (Head of Sales) · Steward: Karim Benali · Status: approved (2026-12-01)",True,confidential,Sara Martin (Head of Sales),sales,gold
+fct_orders,customer_id,"**Customer** - one account in the shop (one customer_id), even if it never bought anything.
+Rule: count(distinct customer_id) in stg_customers.
+Example: 1233 customers. A person with 2 accounts counts as 2.
+Owner: Sara Martin (Head of Sales) · Steward: Karim Benali · Status: approved (2026-12-01)",True,confidential,Sara Martin (Head of Sales),sales,gold
+fct_orders,order_date,"Day of the order (YYYY-MM-DD). Empty for 11 orders, in the future for 5.",False,internal,Sara Martin (Head of Sales),sales,gold
+fct_orders,status,"pending, shipped, delivered, cancelled or returned.",False,internal,Sara Martin (Head of Sales),sales,gold
+fct_orders,channel,"Where the order was placed: web, mobile_app or marketplace.",False,internal,Sara Martin (Head of Sales),sales,gold
+fct_orders,shipping_country,"Country of delivery, ISO code.",False,internal,Sara Martin (Head of Sales),sales,gold
+fct_orders,gross_revenue_eur,"**Gross revenue (EUR)** — total amount paid by the customer for an order, VAT included, shipping included, before refunds.
+Owner: Head of Sales · Steward: Karim Benali · Status: approved (2026-11-10)",False,confidential,Sara Martin (Head of Sales),sales,gold
+fct_orders,refunded_eur,"Amount given back to the customer in EUROS, VAT included, 0 if no refund. Comes from stg_payments.amount.",False,confidential,Sara Martin (Head of Sales),sales,gold
+fct_orders,net_revenue_eur,"**Net revenue (EUR)** - gross revenue minus refunds, excluding VAT. Shipping fees stay in.
+Formula: (gross_revenue_eur - refunded_eur) / 1.20
+Example: 120 paid, no refund = 100. 120 paid and 24 refunded = 80.
+Owner: Paul Girard (Head of Finance) · Steward: Karim Benali · Status: approved (2026-12-01)",False,confidential,Sara Martin (Head of Sales),sales,gold
